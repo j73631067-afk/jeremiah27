@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JMART - Shop online in Nigeria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{k:{DEFAULT:'rgb(237, 1, 127)',dark:'rgb(184, 0, 95)',soft:'rgb(255, 230, 242)',ink:'rgb(43, 43, 58)'},o:'rgb(247, 148, 29)'}}}}</script>
+<style type="text/tailwindcss">
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background: rgb(244, 245, 247);color:rgb(43, 43, 58);font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+@layer components{
+.inp{@apply w-full border border-gray-300 bg-white text-k-ink rounded-md px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-k}
+.btn{@apply bg-k text-white font-bold rounded-md px-5 py-2.5 hover:bg-k-dark transition-colors}
+.btn2{@apply border-2 border-k text-k font-bold rounded-md px-5 py-2.5 hover:bg-k-soft}
+.box{@apply bg-white rounded-lg shadow-sm p-5}
+.lnk{@apply text-k font-semibold hover:underline cursor-pointer}
+.err{@apply text-red-600 text-sm mt-2 min-h-[20px]}
+}
+</style>
+</head>
+<body>
+<header class="bg-white sticky top-0 z-20 shadow">
+  <div class="max-w-6xl mx-auto px-3 py-3 grid grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_auto_auto] gap-3 items-center">
+    <a data-go="home" class="cursor-pointer text-3xl font-black text-k tracking-tight">jmart<span class="text-o">.</span></a>
+    <div class="flex col-span-3 md:col-span-1 order-last md:order-none">
+      <input id="q" class="inp rounded-r-none" placeholder="Search for products, brands and categories">
+      <button id="searchBtn" class="btn rounded-l-none">Search</button>
+    </div>
+    <a id="acct" data-go="login" class="cursor-pointer font-semibold text-sm text-right">Login / Sign up</a>
+    <a data-go="cart" class="cursor-pointer font-bold flex items-center gap-1 justify-self-end">🛒 Cart <span id="badge" class="bg-k text-white text-xs rounded-full px-2 py-0.5">0</span></a>
+  </div>
+  <nav id="cats" class="bg-k-ink text-white text-sm"><div class="max-w-6xl mx-auto px-3 flex gap-5 overflow-x-auto py-2 whitespace-nowrap"></div></nav>
+</header>
+
+<main class="max-w-6xl mx-auto px-3 py-5">
+
+<section data-view="home" class="view hidden">
+  <div class="grid md:grid-cols-3 gap-4">
+    <div data-go="products" class="cursor-pointer md:col-span-2 rounded-lg bg-gradient-to-r from-k to-o text-white p-8 md:p-12 flex flex-col justify-center min-h-[220px]">
+      <p class="text-sm font-bold">December mega sale</p>
+      <h1 class="text-3xl md:text-5xl font-black mt-2 leading-tight">Up to 40% off phones, fashion and home</h1>
+      <span class="mt-5 inline-block bg-white text-k font-bold rounded-md px-5 py-2.5 w-fit">Shop deals</span>
+    </div>
+    <div class="grid grid-rows-2 gap-4">
+      <div data-go="products" data-cat="Phones" class="cursor-pointer rounded-lg bg-k-ink text-white p-5 flex items-center justify-between"><div><p class="font-black text-xl">Phones</p><p class="text-sm">Pay on delivery</p></div><span data-phone class="bg-white rounded-md h-16 w-24 overflow-hidden flex shrink-0"></span></div>
+      <div data-go="products" data-cat="Fashion" class="cursor-pointer rounded-lg bg-k-soft text-k-ink p-5 flex items-center justify-between"><div><p class="font-black text-xl">Fashion</p><p class="text-sm">Ankara to sneakers</p></div><span data-fashion class="bg-white rounded-md h-16 w-16 overflow-hidden flex shrink-0"></span></div>
+    </div>
+  </div>
+  <h2 class="font-black text-xl mt-8 mb-3">Shop by category</h2>
+  <div id="catTiles" class="grid grid-cols-3 md:grid-cols-6 gap-3"></div>
+  <h2 class="font-black text-xl mt-8 mb-3">Flash deals</h2>
+  <div id="deals" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+  <h2 class="font-black text-xl mt-8 mb-3">Top picks for you</h2>
+  <div id="picks" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+</section>
+
+<section data-view="products" class="view hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <h1 id="listTitle" class="font-black text-2xl">All products</h1>
+    <select id="sort" class="inp !w-auto"><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>
+  </div>
+  <div class="grid md:grid-cols-[200px_1fr] gap-4">
+    <aside class="box h-fit"><p class="font-bold mb-2">Categories</p><div id="side" class="flex md:flex-col gap-2 flex-wrap text-sm"></div></aside>
+    <div id="list" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </div>
+</section>
+
+<section data-view="product" class="view hidden">
+  <p class="text-sm mb-3"><a data-go="home" class="lnk">Home</a> / <a data-go="products" class="lnk">Products</a> / <span id="crumb"></span></p>
+  <div id="detail" class="box grid md:grid-cols-2 gap-6"></div>
+  <h2 class="font-black text-xl mt-8 mb-3">You may also like</h2>
+  <div id="related" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+</section>
+
+<section data-view="login" class="view hidden">
+  <form id="loginF" class="box max-w-md mx-auto space-y-3">
+    <h1 class="font-black text-2xl">Welcome back</h1>
+    <p class="text-sm text-gray-600">Login or create an account.</p>
+    <input name="email" type="email" class="inp" placeholder="Email address" required>
+    <input name="pw" type="password" class="inp" placeholder="Password" required>
+    <div class="text-right text-sm"><a data-go="forgot" class="lnk">Forgot password?</a></div>
+    <button class="btn w-full">Log in</button>
+    <p class="err"></p>
+    <p class="text-sm text-center">New here? <a data-go="register" class="lnk">Create an account</a></p>
+  </form>
+</section>
+
+<section data-view="register" class="view hidden">
+  <form id="regF" class="box max-w-md mx-auto space-y-3">
+    <h1 class="font-black text-2xl">Create your account</h1>
+    <div class="grid grid-cols-2 gap-3"><input name="fn" class="inp" placeholder="First name" required><input name="ln" class="inp" placeholder="Last name" required></div>
+    <input name="email" type="email" class="inp" placeholder="Email address" required>
+    <input name="phone" type="tel" class="inp" placeholder="Phone number (0907 211 0548)" required>
+    <input name="pw" type="password" class="inp" placeholder="Password (8+ characters)" required>
+    <input name="pw2" type="password" class="inp" placeholder="Confirm password" required>
+    <button class="btn w-full">Create account</button>
+    <p class="err"></p>
+    <p class="text-sm text-center">Already registered? <a data-go="login" class="lnk">Log in</a></p>
+  </form>
+</section>
+
+<section data-view="verify" class="view hidden">
+  <form id="verF" class="box max-w-md mx-auto space-y-3 text-center">
+    <div class="text-5xl">📧</div>
+    <h1 class="font-black text-2xl">Verify your email</h1>
+    <p class="text-sm text-gray-600">We sent a 6-digit code to <b id="vMail"></b>. your code is <b>123456</b>.</p>
+    <input id="code" inputmode="numeric" maxlength="6" class="inp text-center text-2xl tracking-[0.5em]" placeholder="______" required>
+    <button class="btn w-full">Verify email</button>
+    <p class="err"></p>
+    <p class="text-sm">Didn't get it? <a id="resend" class="lnk">Resend code</a></p>
+  </form>
+</section>
+
+<section data-view="forgot" class="view hidden">
+  <div class="box max-w-md mx-auto">
+    <form id="f1" class="space-y-3">
+      <h1 class="font-black text-2xl">Forgot your password?</h1>
+      <p class="text-sm text-gray-600">Enter your email and we'll send a reset code.</p>
+      <input name="email" type="email" class="inp" placeholder="Email address" required>
+      <button class="btn w-full">Send reset code</button><p class="err"></p>
+    </form>
+    <form id="f2" class="space-y-3 hidden">
+      <h1 class="font-black text-2xl">Reset password</h1>
+      <p class="text-sm text-gray-600">Enter the code sent to your email. code: <b>123456</b>.</p>
+      <input name="code" class="inp" placeholder="6-digit code" maxlength="6" required>
+      <input name="pw" type="password" class="inp" placeholder="New password (8+ characters)" required>
+      <button class="btn w-full">Save new password</button><p class="err"></p>
+    </form>
+    <div id="f3" class="hidden text-center space-y-3">
+      <div class="text-5xl">✅</div><h1 class="font-black text-2xl">Password updated</h1>
+      <button data-go="login" class="btn w-full">Back to login</button>
+    </div>
+    <p class="text-sm text-center mt-4"><a data-go="login" class="lnk">Back to login</a></p>
+  </div>
+</section>
+
+<section data-view="cart" class="view hidden">
+  <h1 class="font-black text-2xl mb-3">Shopping cart</h1>
+  <div class="grid md:grid-cols-[1fr_320px] gap-4 items-start">
+    <div id="cartList" class="space-y-3"></div>
+    <aside class="box space-y-2">
+      <p class="font-bold">Order summary</p>
+      <div class="flex justify-between text-sm"><span>Subtotal</span><span id="sub"></span></div>
+      <div class="flex justify-between text-sm"><span>Delivery</span><span id="ship"></span></div>
+      <div class="flex justify-between font-black text-lg border-t pt-2"><span>Total</span><span id="tot"></span></div>
+      <button id="checkout" class="btn w-full">Checkout</button>
+      <button data-go="products" class="btn2 w-full">Continue shopping</button>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<footer class="bg-k-ink text-gray-300 text-sm text-center py-6 mt-8">jmart, inspired by Nigerian online marketplaces.</footer>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 bg-k-ink text-white rounded-md px-4 py-2 text-sm shadow-lg hidden z-30"></div>
+
+<script>
+$(() => {
+  const IMG = {"samsung": "images/samsung galaxy a15.jpg", "tecno": "images/tecno spark 20pro.jpg",
+   "hp": "images/hp 15 laptop.jpg", "hisense": "images/hisense 43-inch smart tv.jpg",
+   "ankara": "images/ankara.jpg", "sneakers": "images/sneakers.jpg", "blender": "images/binatone blender 1.5.jpg",
+    "cooker": "images/milano 5kg gas cooker.jpg", "indomie": "images/indomie 40.jpg", "oil": "images/pure vegetable oil.jpg",
+     "shea": "images/shea butter.jpg", "jbl": "images/jbl earbuds.jpg", "phones": "images/phones.jpg"};
+  const ic = (e, c) => (IMG[e] ? `<img src="${IMG[e]}" alt="" class="${c}">` : e);
+
+  const P = [
+    { id: 1, n: "Samsung Galaxy A15 128GB", c: "Phones", p: 189000, o: 215000, e: "samsung", d: "6.5-inch Super AMOLED display, 50MP camera and a 5000mAh battery that lasts all day." },
+    { id: 2, n: "Tecno Spark 20 Pro", c: "Phones", p: 142500, o: 165000, e: "tecno", d: "Smooth 120Hz screen, fast charging and a sharp 108MP camera for everyday shots." },
+    { id: 3, n: "HP 15 Laptop, 8GB RAM, 512GB SSD", c: "Computing", p: 395000, o: 450000, e: "hp", d: "Quiet, light and quick. Good for school, work and streaming." },
+    { id: 4, n: "Hisense 43-inch Smart TV", c: "Electronics", p: 248000, o: 289000, e: "hisense", d: "4K display with built-in streaming apps and three HDMI ports." },
+    { id: 5, n: "Ankara Print Maxi Dress", c: "Fashion", p: 18500, o: 24000, e: "ankara", d: "Hand-finished cotton Ankara with a flattering cut and side pockets." },
+    { id: 6, n: "Men's Running Sneakers", c: "Fashion", p: 27900, o: 35000, e: "sneakers", d: "Cushioned sole and breathable mesh upper for long walks and runs." },
+    { id: 7, n: "Binatone Blender 1.5L", c: "Home", p: 22400, o: 27500, e: "blender", d: "400W motor with a glass jar for smoothies, pepper and soups." },
+    { id: 8, n: "Mikano 5kg Gas Cooker Set", c: "Home", p: 64000, o: 72000, e: "cooker", d: "Four burners, auto ignition and a sturdy oven. Includes regulator and hose." },
+    { id: 9, n: "Indomie Noodles, Carton of 40", c: "Groceries", p: 9800, o: 11500, e: "indomie", d: "Chicken flavour, 70g packs. Stock up for the month." },
+    { id: 10, n: "Pure Vegetable Oil 5L", c: "Groceries", p: 15600, o: 17900, e: "oil", d: "Light cooking oil, cholesterol free, ideal for frying and stews." },
+    { id: 11, n: "Shea Butter Body Cream", c: "Beauty", p: 4800, o: 6200, e: "shea", d: "Rich, unscented moisturiser made with raw shea butter." },
+    { id: 12, n: "JBL Wireless Earbuds", c: "Electronics", p: 35500, o: 42000, e: "jbl", d: "Deep bass, 24-hour battery with case, and water resistance." },
+  ];
+  const CATS = ["Phones", "Computing", "Electronics", "Fashion", "Home", "Groceries", "Beauty"];
+  const ICON = { Phones: "phones", Computing: "hp", Electronics: "hisense", Fashion: "ankara", Home: "🏠", Groceries: "🛒", Beauty: "💄" };
+  const CODE = "123456";
+
+  /* ---------- State ---------- */
+  const cart = {};
+  const users = { "jmart.com": { fn: "Jmart", ln: "User", pw: "Password1", ok: true } };
+  let me = null;
+  let cat = "";
+  let query = "";
+  let sort = "";
+  let pending = "";
+  let resetMail = "";
+
+  /* ---------- Helpers ---------- */
+  const fmt = (n) => "₦" + n.toLocaleString("en-NG");
+  const byId = (id) => P.find((x) => x.id === Number(id));
+  const disc = (p) => Math.round((1 - p.p / p.o) * 100);
+  const toast = (t) => $("#toast").text(t).stop(true).fadeIn(150).delay(1800).fadeOut(250);
+  const val = ($f, name) => $f.find(`[name="${name}"]`).val();
+  const err = ($f, t) => {
+    $f.find(".err").text(t);
+    return false;
+  };
+
+  /* ---------- Templates ---------- */
+  const card = (p) => `
+    <div class="bg-white rounded-lg overflow-hidden shadow-sm flex flex-col">
+      <div data-go="product-${p.id}" class="cursor-pointer relative bg-white border-b h-32 md:h-40 flex items-center justify-center text-6xl">
+        ${ic(p.e, "h-full w-full object-contain p-1")}
+        <span class="absolute top-2 left-2 bg-k text-white text-xs font-bold rounded px-1.5 py-0.5">-${disc(p)}%</span>
+      </div>
+      <div class="p-3 flex flex-col gap-1 flex-1">
+        <p data-go="product-${p.id}" class="cursor-pointer text-sm font-semibold leading-snug line-clamp-2 min-h-[40px]">${p.n}</p>
+        <p class="font-black">${fmt(p.p)}</p>
+        <p class="text-xs text-gray-500 line-through">${fmt(p.o)}</p>
+        <button data-add="${p.id}" class="btn !py-1.5 text-sm mt-auto">Add to cart</button>
+      </div>
+    </div>`;
+
+  const grid = (sel, arr) =>
+    $(sel).html(arr.length ? arr.map(card).join("") : '<p class="col-span-full box">No products match your search. Try another word or category.</p>');
+
+  /* ---------- Renderers ---------- */
+  const renderNav = () => {
+    $("#cats div").html(
+      '<a data-go="products" data-cat="" class="cursor-pointer font-bold">All</a>' +
+        CATS.map((c) => `<a data-go="products" data-cat="${c}" class="cursor-pointer">${c}</a>`).join("")
+    );
+    $("#catTiles").html(
+      CATS.map(
+        (c) => `<div data-go="products" data-cat="${c}" class="cursor-pointer box !p-3 text-center hover:ring-2 hover:ring-k">
+          <div class="text-4xl">${ic(ICON[c], "h-10 w-full object-contain")}</div>
+          <p class="text-sm font-semibold mt-1">${c}</p></div>`
+      ).join("")
+    );
+    $("#acct")
+      .html(me ? `Hi, ${me.fn} · <span id="out" class="lnk">Log out</span>` : "Login / Sign up")
+      .attr("data-go", me ? "home" : "login");
+  };
+
+  const count = () => $("#badge").text(Object.values(cart).reduce((a, b) => a + b, 0));
+
+  const renderList = () => {
+    const a = P.filter((p) => (!cat || p.c === cat) && (!query || `${p.n} ${p.c}`.toLowerCase().includes(query.toLowerCase())));
+    if (sort === "lo") a.sort((x, y) => x.p - y.p);
+    if (sort === "hi") a.sort((x, y) => y.p - x.p);
+    $("#listTitle").text(query ? `Results for “${query}”` : cat || "All products");
+    $("#side").html(
+      ["All", ...CATS]
+        .map((c) => {
+          const v = c === "All" ? "" : c;
+          return `<a data-go="products" data-cat="${v}" class="cursor-pointer px-2 py-1 rounded ${v === cat ? "bg-k text-white" : "bg-gray-100"}">${c}</a>`;
+        })
+        .join("")
+    );
+    grid("#list", a);
+  };
+
+  const renderDetail = (id) => {
+    const p = byId(id);
+    if (!p) return go("products");
+    $("#crumb").text(p.n);
+    $("#detail").html(`
+      <div class="bg-white border rounded-lg flex items-center justify-center text-[128px] min-h-[260px]">${ic(p.e, "max-h-[320px] w-full object-contain p-3")}</div>
+      <div class="space-y-3">
+        <p class="text-sm text-gray-500">${p.c}</p>
+        <h1 class="font-black text-2xl">${p.n}</h1>
+        <div class="flex items-baseline gap-3">
+          <span class="font-black text-3xl">${fmt(p.p)}</span>
+          <span class="line-through text-gray-500">${fmt(p.o)}</span>
+          <span class="bg-k text-white text-xs font-bold rounded px-2 py-1">-${disc(p)}%</span>
+        </div>
+        <p class="text-gray-700">${p.d}</p>
+        <p class="text-sm text-green-700 font-semibold">In stock · Pay on delivery available</p>
+        <div class="flex items-center gap-3"><label class="text-sm font-semibold">Qty</label><input id="qty" type="number" min="1" value="1" class="inp !w-20"></div>
+        <div class="flex gap-3 flex-wrap">
+          <button id="addBig" data-id="${p.id}" class="btn">Add to cart</button>
+          <button id="buyNow" data-id="${p.id}" class="btn2">Buy now</button>
+        </div>
+      </div>`);
+    grid("#related", [...P.filter((x) => x.c === p.c && x.id !== p.id), ...P.filter((x) => x.c !== p.c)].slice(0, 4));
+  };
+
+  const renderCart = () => {
+    const ids = Object.keys(cart);
+    if (!ids.length) {
+      $("#cartList").html('<div class="box text-center space-y-3"><div class="text-5xl">🛒</div><p class="font-bold">Your cart is empty</p><button data-go="products" class="btn">Start shopping</button></div>');
+      $("#sub, #tot").text(fmt(0));
+      $("#ship").text("—");
+      $("#checkout").prop("disabled", true).addClass("opacity-50");
+      return;
+    }
+    $("#checkout").prop("disabled", false).removeClass("opacity-50");
+    let sub = 0;
+    $("#cartList").html(
+      ids
+        .map((id) => {
+          const p = byId(id);
+          const q = cart[id];
+          sub += p.p * q;
+          return `
+          <div class="box grid grid-cols-[72px_1fr] sm:grid-cols-[72px_1fr_auto] gap-3 items-center">
+            <div data-go="product-${p.id}" class="cursor-pointer bg-white border rounded text-4xl h-[72px] overflow-hidden flex items-center justify-center">${ic(p.e, "h-full w-full object-contain")}</div>
+            <div><p class="font-semibold text-sm">${p.n}</p><p class="font-black">${fmt(p.p)}</p><button data-rm="${p.id}" class="lnk text-sm">Remove</button></div>
+            <div class="flex items-center gap-2 col-span-2 sm:col-span-1">
+              <button data-q="-1" data-id="${p.id}" class="btn2 !px-3 !py-1">−</button><b class="w-6 text-center">${q}</b><button data-q="1" data-id="${p.id}" class="btn2 !px-3 !py-1">+</button>
+            </div>
+          </div>`;
+        })
+        .join("")
+    );
+    const ship = sub >= 50000 ? 0 : 2500;
+    $("#sub").text(fmt(sub));
+    $("#ship").text(ship ? fmt(ship) : "Free");
+    $("#tot").text(fmt(sub + ship));
+  };
+
+  const addCart = (id, q) => {
+    cart[id] = (cart[id] || 0) + q;
+    count();
+    toast("Added to cart");
+  };
+
+  /* ---------- Routing (hash based) ---------- */
+  const route = () => {
+    const h = location.hash.slice(1) || "home";
+    const m = h.match(/^product-(\d+)$/);
+    let v = m ? "product" : h;
+    if (!/^[a-z-]+$/.test(v) || !$(`[data-view="${v}"]`).length) v = "home";
+
+    $(".view").addClass("hidden");
+    $(`[data-view="${v}"]`).removeClass("hidden");
+
+    if (v === "home") {
+      grid("#deals", P.slice(0, 4));
+      grid("#picks", P.slice(4));
+    }
+    if (v === "products") renderList();
+    if (v === "product") renderDetail(m[1]);
+    if (v === "cart") renderCart();
+    if (v === "verify") $("#vMail").text(pending);
+    if (v === "forgot") {
+      $("#f1").removeClass("hidden");
+      $("#f2, #f3").addClass("hidden");
+    }
+    renderNav();
+    $("html, body").scrollTop(0);
+  };
+  const go = (h) => (location.hash === `#${h}` ? route() : (location.hash = h));
+
+  /* ---------- Navigation and cart events ---------- */
+  $(document).on("click", "[data-go]", function () {
+    const $t = $(this);
+    const target = $t.attr("data-go");
+    const c = $t.attr("data-cat");
+    if (c !== undefined) {
+      cat = c;
+      query = "";
+      $("#q").val("");
+    } else if (target === "products") {
+      cat = "";
+    }
+    go(target);
+  });
+
+  $(document).on("click", "[data-add]", function () {
+    addCart($(this).attr("data-add"), 1);
+  });
+  $(document).on("click", "#addBig, #buyNow", function () {
+    const qty = Math.max(1, parseInt($("#qty").val(), 10) || 1);
+    addCart($(this).attr("data-id"), qty);
+    if (this.id === "buyNow") go("cart");
+  });
+  $(document).on("click", "[data-q]", function () {
+    const id = $(this).attr("data-id");
+    cart[id] += Number($(this).attr("data-q"));
+    if (cart[id] < 1) delete cart[id];
+    count();
+    renderCart();
+  });
+  $(document).on("click", "[data-rm]", function () {
+    delete cart[$(this).attr("data-rm")];
+    count();
+    renderCart();
+  });
+  $(document).on("click", "#out", (e) => {
+    e.stopPropagation();
+    me = null;
+    toast("You are logged out");
+    go("home");
+    renderNav();
+  });
+
+  $("#checkout").on("click", () => {
+    if (!me) {
+      toast("Log in to checkout");
+      return go("login");
+    }
+    Object.keys(cart).forEach((k) => delete cart[k]);
+    count();
+    toast("Order placed. Thank you!");
+    go("home");
+  });
+
+  /* ---------- Search and sort ---------- */
+  $("#searchBtn").on("click", () => {
+    query = $("#q").val().trim();
+    cat = "";
+    go("products");
+    renderList();
+  });
+  $("#q").on("keydown", (e) => {
+    if (e.key === "Enter") $("#searchBtn").trigger("click");
+  });
+  $("#sort").on("change", function () {
+    sort = $(this).val();
+    renderList();
+  });
+
+  /* ---------- Auth forms ---------- */
+  $("#loginF").on("submit", function (e) {
+    e.preventDefault();
+    const $f = $(this);
+    const email = val($f, "email").trim().toLowerCase();
+    const u = users[email];
+    if (!u || u.pw !== val($f, "pw")) return err($f, "Email or password is incorrect. Check them and try again.");
+    if (!u.ok) {
+      pending = email;
+      err($f, "");
+      toast("Verify your email to continue");
+      return go("verify");
+    }
+    me = u;
+    err($f, "");
+    $f.trigger("reset");
+    toast(`Welcome back, ${u.fn}`);
+    go(Object.keys(cart).length ? "cart" : "home");
+  });
+
+  $("#regF").on("submit", function (e) {
+    e.preventDefault();
+    const $f = $(this);
+    const email = val($f, "email").trim().toLowerCase();
+    const pw = val($f, "pw");
+    if (users[email]) return err($f, "An account with this email already exists. Log in instead.");
+    if (!/^0\d{10}$/.test(val($f, "phone").replace(/\s/g, ""))) return err($f, "Enter an 11-digit Nigerian phone number starting with 0.");
+    if (pw.length < 8) return err($f, "Password must be at least 8 characters.");
+    if (pw !== val($f, "pw2")) return err($f, "Passwords don't match.");
+    users[email] = { fn: val($f, "fn").trim(), ln: val($f, "ln").trim(), pw, ok: false };
+    pending = email;
+    err($f, "");
+    $f.trigger("reset");
+    go("verify");
+  });
+
+  $("#verF").on("submit", function (e) {
+    e.preventDefault();
+    const $f = $(this);
+    if (!users[pending]) return err($f, "No account to verify yet. Register or log in first.");
+    if ($("#code").val().trim() !== CODE) return err($f, `That code is incorrect. Use ${CODE} for this account.`);
+    users[pending].ok = true;
+    $("#code").val("");
+    err($f, "");
+    toast("Email verified. You can log in now");
+    go("login");
+  });
+  $("#resend").on("click", () => toast(`A new code was sent to ${pending}`));
+
+  /* ---------- Forgot password flow ---------- */
+  $("#f1").on("submit", function (e) {
+    e.preventDefault();
+    const $f = $(this);
+    const email = val($f, "email").trim().toLowerCase();
+    if (!users[email]) return err($f, "We couldn't find an account with that email.");
+    resetMail = email;
+    err($f, "");
+    $f.addClass("hidden");
+    $("#f2").removeClass("hidden");
+  });
+
+  $("#f2").on("submit", function (e) {
+    e.preventDefault();
+    const $f = $(this);
+    if (val($f, "code").trim() !== CODE) return err($f, `That code is incorrect. Use ${CODE} for this account.`);
+    if (val($f, "pw").length < 8) return err($f, "Password must be at least 8 characters.");
+    users[resetMail].pw = val($f, "pw");
+    $f.trigger("reset");
+    err($f, "");
+    $f.addClass("hidden");
+    $("#f3").removeClass("hidden");
+  });
+
+  /* ---------- Start ---------- */
+  $("[data-phone]").html(ic("phones", "h-full w-full object-cover"));
+  $("[data-fashion]").html(ic("ankara", "h-full w-full object-cover object-top"));
+  $(window).on("hashchange", route);
+  route();
+});
+</script>
+</body>
+</html>
